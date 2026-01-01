@@ -1,0 +1,27 @@
+name: BitStitch_Cutter
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'File URL'
+        required: true
+      start_byte:
+        description: 'Byte Offset'
+        required: true
+      filename:
+        description: 'Filename'
+        required: true
+
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and Cut
+        run: |
+          curl -L "${{ github.event.inputs.url }}" -o full.tmp
+          tail -c +$(( ${{ github.event.inputs.start_byte }} + 1 )) full.tmp > "${{ github.event.inputs.filename }}"
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: fixed-part
+          path: ${{ github.event.inputs.filename }}
